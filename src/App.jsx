@@ -1,56 +1,50 @@
-import './App.css'
-import { useState } from 'react'
-import Navbar from './components/Navbar'
-import Menu from './components/Menu'
+import { useState } from "react"
+import Navbar from "./components/Navbar"
+import Hero from "./components/Hero"
+import Menu from "./components/Menu"
+import Cart from "./components/Cart"
+import Footer from "./components/Footer"
 
 function App() {
 
   const [cart, setCart] = useState([])
 
-  const addToCart = (product) => {
-
-    const existing = cart.find(item => item.id === product.id)
+  const addToCart = (item) => {
+    const existing = cart.find((i) => i.name === item.name)
 
     if (existing) {
+      setCart(
+        cart.map((i) =>
+          i.name === item.name
+            ? { ...i, quantity: i.quantity + 1 }
+            : i
+        )
+      )
+    } else {
+      setCart([...cart, { ...item, quantity: 1 }])
+    }
+  }
 
-      const updatedCart = cart.map(item =>
-        item.id === product.id
+  const increase = (name) => {
+    setCart(
+      cart.map((item) =>
+        item.name === name
           ? { ...item, quantity: item.quantity + 1 }
           : item
       )
-
-      setCart(updatedCart)
-
-    } else {
-
-      setCart([...cart, { ...product, quantity: 1 }])
-
-    }
-
-  }
-
-  const increaseQuantity = (id) => {
-
-    const updatedCart = cart.map(item =>
-      item.id === id
-        ? { ...item, quantity: item.quantity + 1 }
-        : item
     )
-
-    setCart(updatedCart)
   }
 
-  const decreaseQuantity = (id) => {
-
-    const updatedCart = cart
-      .map(item =>
-        item.id === id
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-      .filter(item => item.quantity > 0)
-
-    setCart(updatedCart)
+  const decrease = (name) => {
+    setCart(
+      cart
+        .map((item) =>
+          item.name === name
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    )
   }
 
   const total = cart.reduce(
@@ -59,47 +53,22 @@ function App() {
   )
 
   return (
-    <div>
+    <>
+      <Navbar />
 
-      <Navbar cart={cart} />
+      <Hero />
 
       <Menu addToCart={addToCart} />
 
-      <div className="cart">
+      <Cart
+        cart={cart}
+        increase={increase}
+        decrease={decrease}
+        total={total}
+      />
 
-        <h2>Shopping Cart</h2>
-
-        {cart.map(item => (
-
-          <div key={item.id} className="cart-item">
-
-            <p>
-              {item.name} - {item.price * item.quantity} €
-            </p>
-
-            <div>
-
-              <button onClick={() => decreaseQuantity(item.id)}>
-                −
-              </button>
-
-              <span>{item.quantity}</span>
-
-              <button onClick={() => increaseQuantity(item.id)}>
-                +
-              </button>
-
-            </div>
-
-          </div>
-
-        ))}
-
-        <h3>Total: {total} €</h3>
-
-      </div>
-
-    </div>
+      <Footer />
+    </>
   )
 }
 
